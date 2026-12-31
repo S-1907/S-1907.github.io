@@ -1,36 +1,50 @@
+async function checkBackend() {
+    const status = document.getElementById("backendStatus");
+
+    if (!status) return;
+
+    try {
+        const response = await fetch("/api/health");
+        const result = await response.text();
+
+        status.textContent = result;
+        status.style.color = "green";
+    } catch (error) {
+        status.textContent = "Backend connection failed!";
+        status.style.color = "red";
+    }
+}
+
+checkBackend();
 
 const contactForm = document.getElementById("contactForm");
 
-contactForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
+if (contactForm) {
+    contactForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
 
-    const name = document.getElementById("name").value;
-    const email = document.getElementById("email").value;
-    const message = document.getElementById("message").value;
+        const data = {
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            message: document.getElementById("message").value
+        };
 
-    try {
-        const response = await fetch("/api/contact", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                name: name,
-                email: email,
-                message: message
-            })
-        });
+        try {
+            const response = await fetch("/api/contact", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
 
-        const result = await response.text();
-
-        if (response.ok) {
+            const result = await response.text();
             alert(result);
-            contactForm.reset();
-        } else {
-            alert("Error: " + result);
-        }
 
-    } catch (error) {
-        alert("Could not connect to the Java backend.");
-    }
-});
+            if (response.ok) contactForm.reset();
+
+        } catch (error) {
+            alert("Could not connect to Java backend.");
+        }
+    });
+}
